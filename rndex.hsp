@@ -1,0 +1,46 @@
+#module
+
+#defcfunc local gettotaltime local temp_year,local temp_month,local temp_day
+temp_year=gettime(0)
+temp_month=gettime(1)
+if temp_month<=2 {
+	temp_year--
+	temp_month+=12
+}
+temp_day=365*temp_year+(temp_year/4)-(temp_year/100)+(temp_year/400)+((306*(temp_month+1))/10)+gettime(3)-429
+return (temp_day*86400000)+(gettime(4)*3600000)+(gettime(5)*60000)+(gettime(6)*1000)+gettime(7)
+
+#deffunc randomizeex int p1
+if p1==0 {
+	sys_seed=gettotaltime()
+	if sys_seed==0:sys_seed=1
+} else {
+	sys_seed=p1
+}
+return
+
+#defcfunc rndex int p1, local temp_return
+temp_return=sys_seed^(sys_seed<<13)
+temp_return^=temp_return>>17
+temp_return^=temp_return<<5
+if temp_return==(1<<31) {
+	temp_return^=temp_return<<13
+	temp_return^=temp_return>>17
+	temp_return^=temp_return<<5
+}
+sys_seed=temp_return
+if p1<=0 {
+	return 0
+}
+return abs(temp_return)\p1
+
+#defcfunc rndexf double p1, local temp,local temp_return
+temp=(1<<31)-1
+temp_return=p1/double(temp)*double(rndex(temp))
+if p1<=0.0 {
+	return 0.0
+}
+return temp_return
+
+#global
+randomizeex
